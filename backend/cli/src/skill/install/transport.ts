@@ -3,7 +3,7 @@ const hybrids = ["mlkem768x25519-sha256", "sntrup761x25519-sha512", "sntrup761x2
 /** Per-clone policy only. Never edit the user's Git or SSH configuration. */
 export async function gitTransport(url: string, source = process.env): Promise<{ args: string[]; env: NodeJS.ProcessEnv }> {
   const env = { ...source, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "Never" }
-  if (url.startsWith("/")) return { args: [] as string[], env }
+  if (url.startsWith("/")) return { args: [] as string[], env: { ...env, GIT_ALLOW_PROTOCOL: "file" } }
   const ssh = /^(?:git\+)?ssh:\/\//.test(url) || /^[^/]+@[^:]+:/.test(url)
   if (ssh) {
     const config = Bun.spawn(["git", "config", "--get", "core.sshCommand"], { env, stdout: "pipe", stderr: "pipe" })

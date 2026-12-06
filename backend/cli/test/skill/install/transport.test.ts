@@ -33,7 +33,18 @@ test("URL rewrites and scoped Git settings cannot re-enable redirects", async ()
 
 test("local clones and deliberately selected initial HTTP retain their transport", async () => {
   expect((await gitTransport("/synthetic/skills", env)).args).toEqual([])
+  expect((await gitTransport("/synthetic/skills", env)).env.GIT_ALLOW_PROTOCOL).toBe("file")
   expect((await gitTransport("http://localhost/skills", env)).env.GIT_ALLOW_PROTOCOL).toBe("http")
+})
+
+test("local clone URL rewrites cannot escape into an unguarded network transport", async () => {
+  const policy = await gitTransport("/synthetic/skills", {
+    ...env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "url.ssh://git@git.example.test/.insteadOf",
+    GIT_CONFIG_VALUE_0: "/synthetic/", GIT_SSH_COMMAND: "false",
+  })
+  const query = Bun.spawn(["git", "ls-remote", "/synthetic/skills"], { env: policy.env, stdout: "pipe", stderr: "pipe" })
+  expect(await new Response(query.stderr).text()).toContain("transport 'ssh' not allowed")
+  expect(await query.exited).not.toBe(0)
 })
 
 test("standard SSH clones offer only locally supported hybrid KEX", async () => {
