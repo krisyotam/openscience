@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import { spawn, type ChildProcessWithoutNullStreams } from "child_process"
 import path from "path"
 import os from "os"

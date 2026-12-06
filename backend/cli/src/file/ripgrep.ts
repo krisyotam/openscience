@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 // Ripgrep utility functions
 import path from "path"
 import { Global } from "../global"

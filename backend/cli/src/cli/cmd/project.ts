@@ -1,3 +1,4 @@
+import { fetch } from "../../util/transport"
 import { cmd } from "./cmd"
 import * as prompts from "@clack/prompts"
 import { mkdirSync, writeFileSync } from "fs"

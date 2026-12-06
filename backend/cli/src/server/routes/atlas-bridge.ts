@@ -1,3 +1,4 @@
+import { fetch } from "../../util/transport"
 /**
  * Bridge for `/api/thesis/*` → the Atlas graph backend.
  *

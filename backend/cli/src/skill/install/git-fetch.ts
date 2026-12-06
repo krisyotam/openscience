@@ -4,6 +4,7 @@ import os from "node:os"
 import { $ } from "bun"
 import { runtimeRegexPass, classifierInjectionRegexPass, type Warning } from "./review"
 import type { SkillEntry } from "./fetcher"
+import { gitTransport } from "./transport"
 
 interface FetchPinnedParams {
   repo_url: string
@@ -24,16 +25,13 @@ interface FetchPinnedParams {
  *  doesn't appear in fetchInstalledSkills, so sync never even tries.
  */
 export async function gitFetchPinned(params: FetchPinnedParams): Promise<void> {
+  const transport = await gitTransport(params.repo_url)
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "openscience-skill-sync-"))
   try {
     // Clone full repo at default branch, then checkout the pinned SHA.
     // Shallow `--depth 1` won't work because we need an arbitrary SHA.
-    const clone = await $`git clone --quiet ${params.repo_url} ${tmpDir}`
-      .env({
-        ...process.env,
-        GIT_TERMINAL_PROMPT: "0",
-        GCM_INTERACTIVE: "Never",
-      })
+    const clone = await $`git ${transport.args} clone --quiet ${params.repo_url} ${tmpDir}`
+      .env(transport.env)
       .quiet()
       .nothrow()
     if (clone.exitCode !== 0) {

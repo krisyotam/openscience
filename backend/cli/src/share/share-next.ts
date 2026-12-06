@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import { Bus } from "@/bus"
 import { Config } from "@/config/config"
 import { ulid } from "ulid"

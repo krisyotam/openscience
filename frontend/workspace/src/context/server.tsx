@@ -1,3 +1,4 @@
+import { normalizeServerUrl } from "@/utils/server-url"
 import { createOpenScienceClient } from "@synsci/sdk/v2/client"
 import { createSimpleContext } from "@synsci/ui/context"
 import { batch, createEffect, createMemo, onCleanup } from "solid-js"
@@ -7,12 +8,7 @@ import { Persist, persisted } from "@/utils/persist"
 
 type StoredProject = { worktree: string; expanded: boolean }
 
-export function normalizeServerUrl(input: string) {
-  const trimmed = input.trim()
-  if (!trimmed) return
-  const withProtocol = /^https?:\/\//.test(trimmed) ? trimmed : `http://${trimmed}`
-  return withProtocol.replace(/\/+$/, "")
-}
+export { normalizeServerUrl } from "@/utils/server-url"
 
 export function serverDisplayName(url: string) {
   if (!url) return ""
@@ -72,7 +68,7 @@ export const { use: useServer, provider: ServerProvider } = createSimpleContext(
     }
 
     function remove(input: string) {
-      const url = normalizeServerUrl(input)
+      const url = store.list.includes(input) ? input : normalizeServerUrl(input)
       if (!url) return
 
       const list = store.list.filter((x) => x !== url)

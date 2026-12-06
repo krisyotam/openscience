@@ -23,6 +23,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { createInterface } from "node:readline"
 import { fileURLToPath } from "node:url"
+import { downloadInstaller } from "./transport.mjs"
 
 const SELF_PATH = (() => {
   try {
@@ -324,14 +325,15 @@ async function main() {
       // (resolveCli already checks that location).
       s.update("npm -g failed, trying the standalone installer...")
       try {
-        execSync("curl -fsSL https://openscience.sh/install | bash", { stdio: "pipe" })
+        const script = downloadInstaller()
+        execFileSync("bash", [], { input: script, stdio: "pipe" })
         cliPath = resolveCli()
         if (!cliPath) throw new Error("openscience not found after install")
         s.ok("Installed OpenScience")
       } catch (e2) {
         s.fail(`Install failed${e2 && e2.message ? ": " + e2.message : ""}`)
         console.log(`\n  Try manually: ${CYAN}npm i -g @synsci/openscience${RESET}`)
-        console.log(`  or:           ${CYAN}curl -fsSL https://openscience.sh/install | bash${RESET}\n`)
+        console.log(`  or:           ${CYAN}curl --disable --proto '=https' --proto-redir '=https' --tlsv1.3 --tls-max 1.3 --curves X25519MLKEM768 -fsSL https://openscience.sh/install | bash${RESET}\n`)
         process.exit(1)
       }
     }

@@ -1,10 +1,13 @@
 #!/usr/bin/env bun
 
+import { fetch, requireTransport } from "../src/util/transport"
 import path from "path"
 import fs from "fs"
 import { $ } from "bun"
 import { fileURLToPath } from "url"
 import { createEncryptPromptsPlugin, generateKeyFragments } from "./encrypt-prompts-plugin"
+
+requireTransport()
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)

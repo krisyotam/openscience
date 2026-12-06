@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import type { Hooks, PluginInput } from "@synsci/plugin"
 import { Log } from "../util/log"
 import { Installation } from "../installation"

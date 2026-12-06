@@ -1,3 +1,4 @@
+import { fetch } from "../../util/transport"
 import { Auth } from "../../auth"
 import { cmd } from "./cmd"
 import * as prompts from "@clack/prompts"

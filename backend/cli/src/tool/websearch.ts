@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import z from "zod"
 import { Tool } from "./tool"
 import DESCRIPTION from "./websearch.txt"

@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import { Global } from "../global"
 import { Log } from "../util/log"
 import path from "path"

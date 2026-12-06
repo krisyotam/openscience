@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import {
   discoverAuthorizationServerMetadata,
   discoverOAuthProtectedResourceMetadata,
@@ -168,11 +169,12 @@ export class McpOAuthProvider implements OAuthClientProvider {
   private async refresh(refreshToken: string): Promise<McpAuth.Tokens> {
     const client = await this.clientInformation()
     if (!client) throw new Error(`no OAuth client information for MCP server: ${this.mcpName}`)
-    const metadata = await discoverOAuthProtectedResourceMetadata(this.serverUrl).catch(() => undefined)
+    const metadata = await discoverOAuthProtectedResourceMetadata(this.serverUrl, undefined, fetch).catch(() => undefined)
     const issuer = metadata?.authorization_servers?.[0] ?? new URL("/", this.serverUrl)
-    const server = await discoverAuthorizationServerMetadata(issuer)
+    const server = await discoverAuthorizationServerMetadata(issuer, { fetchFn: fetch })
     const resource = await selectResourceURL(this.serverUrl, this, metadata)
     const tokens = await refreshAuthorization(issuer, {
+      fetchFn: fetch,
       metadata: server,
       clientInformation: client,
       refreshToken,

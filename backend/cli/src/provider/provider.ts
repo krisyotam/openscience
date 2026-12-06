@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import z from "zod"
 import fuzzysort from "fuzzysort"
 import { Config } from "../config/config"

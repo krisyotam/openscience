@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import { BusEvent } from "@/bus/bus-event"
 import path from "path"
 import { $ } from "bun"
@@ -135,15 +136,18 @@ export namespace Installation {
   export async function upgrade(method: Method, target: string) {
     let cmd
     switch (method) {
-      case "curl":
+      case "curl": {
         // openscience.sh/install serves the repo install script. The app
         // subdomain serves the dashboard SPA, so piping it into bash fails.
         // Override via OPENSCIENCE_INSTALL_URL if hosting the script elsewhere.
-        cmd = $`curl -fsSL ${process.env.OPENSCIENCE_INSTALL_URL || "https://openscience.sh/install"} | bash`.env({
-          ...process.env,
-          VERSION: target,
-        })
+        const url = process.env.OPENSCIENCE_INSTALL_URL || "https://openscience.sh/install"
+        if (new URL(url).protocol !== "https:") throw new Error("The installer URL requires HTTPS")
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`Installer download failed (HTTP ${response.status})`)
+        const script = new Blob([await response.arrayBuffer()])
+        cmd = $`bash < ${script}`.env({ ...process.env, VERSION: target })
         break
+      }
       case "npm":
         cmd = $`npm install -g @synsci/openscience@${target}`
         break

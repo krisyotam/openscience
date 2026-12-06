@@ -3,6 +3,7 @@ import path from "node:path"
 import os from "node:os"
 import { $ } from "bun"
 import type { ParsedSkillUrl } from "./namespace"
+import { gitTransport } from "./transport"
 
 export interface ScriptFile {
   path: string
@@ -37,6 +38,7 @@ export interface FetchResult {
  *  `rm(..., { recursive: true })`.
  */
 export async function fetchManifest(parsed: ParsedSkillUrl): Promise<FetchResult> {
+  const transport = await gitTransport(parsed.cloneUrl)
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "openscience-skill-"))
 
   const cloneArgs = parsed.ref
@@ -46,12 +48,8 @@ export async function fetchManifest(parsed: ParsedSkillUrl): Promise<FetchResult
   // Skill install runs in agent/CLI contexts where there's no interactive
   // human to type a username; if the repo needs auth, the user should
   // configure git credentials themselves before retrying.
-  const clone = await $`git ${cloneArgs}`
-    .env({
-      ...process.env,
-      GIT_TERMINAL_PROMPT: "0",
-      GCM_INTERACTIVE: "Never",
-    })
+  const clone = await $`git ${transport.args} ${cloneArgs}`
+    .env(transport.env)
     .quiet()
     .nothrow()
   if (clone.exitCode !== 0) {

@@ -41,9 +41,19 @@ interface EditRowProps {
 }
 
 async function checkHealth(url: string, platform: ReturnType<typeof usePlatform>): Promise<ServerStatus> {
+  // Persisted servers may predate the HTTPS requirement. Validate before
+  // constructing a client so background health checks cannot send HTTP.
+  const normalized = (() => {
+    try {
+      return normalizeServerUrl(url)
+    } catch {
+      return undefined
+    }
+  })()
+  if (!normalized) return { healthy: false }
   const signal = (AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal }).timeout?.(3000)
   const sdk = createOpenScienceClient({
-    baseUrl: url,
+    baseUrl: normalized,
     fetch: platform.fetch,
     signal,
   })
@@ -273,7 +283,9 @@ export function DialogSelectServer() {
   const handleAddChange = (value: string) => {
     if (store.addServer.adding) return
     setStore("addServer", { url: value, error: "" })
-    void previewStatus(value, (next) => setStore("addServer", { status: next }))
+    void previewStatus(value, (next) => setStore("addServer", { status: next })).catch((error) =>
+      setStore("addServer", { status: false, error: error instanceof Error ? error.message : String(error) }),
+    )
   }
 
   const scrollListToBottom = () => {
@@ -287,14 +299,25 @@ export function DialogSelectServer() {
   const handleEditChange = (value: string) => {
     if (store.editServer.busy) return
     setStore("editServer", { value, error: "" })
-    void previewStatus(value, (next) => setStore("editServer", { status: next }))
+    void previewStatus(value, (next) => setStore("editServer", { status: next })).catch((error) =>
+      setStore("editServer", { status: false, error: error instanceof Error ? error.message : String(error) }),
+    )
+  }
+
+  function normalize(value: string, field: "addServer" | "editServer") {
+    try {
+      return normalizeServerUrl(value)
+    } catch (error) {
+      setStore(field, "error", error instanceof Error ? error.message : String(error))
+      return undefined
+    }
   }
 
   async function handleAdd(value: string) {
     if (store.addServer.adding) return
-    const normalized = normalizeServerUrl(value)
+    const normalized = normalize(value, "addServer")
     if (!normalized) {
-      resetAdd()
+      if (!value.trim()) resetAdd()
       return
     }
 
@@ -314,9 +337,9 @@ export function DialogSelectServer() {
 
   async function handleEdit(original: string, value: string) {
     if (store.editServer.busy) return
-    const normalized = normalizeServerUrl(value)
+    const normalized = normalize(value, "editServer")
     if (!normalized) {
-      resetEdit()
+      if (!value.trim()) resetEdit()
       return
     }
 

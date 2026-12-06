@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import { dynamicTool, type Tool, jsonSchema, type JSONSchema7 } from "ai"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
@@ -328,6 +329,7 @@ export namespace MCP {
         {
           name: "StreamableHTTP",
           transport: new StreamableHTTPClientTransport(new URL(mcp.url), {
+            fetch,
             authProvider,
             requestInit: mcp.headers ? { headers: mcp.headers } : undefined,
           }),
@@ -335,6 +337,7 @@ export namespace MCP {
         {
           name: "SSE",
           transport: new SSEClientTransport(new URL(mcp.url), {
+            fetch,
             authProvider,
             requestInit: mcp.headers ? { headers: mcp.headers } : undefined,
           }),
@@ -755,6 +758,7 @@ export namespace MCP {
 
     // Create transport with auth provider
     const transport = new StreamableHTTPClientTransport(new URL(mcpConfig.url), {
+      fetch,
       authProvider,
     })
 

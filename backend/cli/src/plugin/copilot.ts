@@ -1,3 +1,4 @@
+import { fetch } from "../util/transport"
 import type { Hooks, PluginInput } from "@synsci/plugin"
 import { Installation } from "@/installation"
 import { iife } from "@/util/iife"
